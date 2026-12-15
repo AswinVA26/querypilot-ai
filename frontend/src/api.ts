@@ -12,4 +12,4 @@ api.interceptors.request.use(config => {
 })
 
 export type Workspace = { id: number; name: string }
-export type QueryRecord = { id: number; question: string; sql_query: string; explanation: string; status: string }
+export type QueryRecord = { id: number; question: string; sql_query: string; explanation: string; status: string; created_at?: string }
