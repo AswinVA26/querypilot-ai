@@ -1,0 +1,8 @@
+Add the following relationship to the existing App\Models\User class:
+
+public function workspaces(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(\App\Models\Workspace::class);
+}
+
+Also ensure User uses Laravel Sanctum's HasApiTokens trait. The default Laravel User model normally already includes it after `php artisan install:api`.

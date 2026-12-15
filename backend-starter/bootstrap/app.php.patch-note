@@ -1,0 +1,8 @@
+Ensure the API routes are registered in bootstrap/app.php. A standard Laravel 11/12 bootstrap/app.php should contain:
+
+->withRouting(
+    web: __DIR__.'/../routes/web.php',
+    api: __DIR__.'/../routes/api.php',
+    commands: __DIR__.'/../routes/console.php',
+    health: '/up',
+)

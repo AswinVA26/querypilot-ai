@@ -1,0 +1,20 @@
+// Merge this connection into config/database.php's 'connections' array:
+'analytics' => [
+    'driver' => env('ANALYTICS_DB_CONNECTION', 'mysql'),
+    'host' => env('ANALYTICS_DB_HOST', '127.0.0.1'),
+    'port' => env('ANALYTICS_DB_PORT', '3306'),
+    'database' => env('ANALYTICS_DB_DATABASE', ''),
+    'username' => env('ANALYTICS_DB_USERNAME', ''),
+    'password' => env('ANALYTICS_DB_PASSWORD', ''),
+    'unix_socket' => env('ANALYTICS_DB_SOCKET', ''),
+    'charset' => env('ANALYTICS_DB_CHARSET', 'utf8mb4'),
+    'collation' => 'utf8mb4_unicode_ci',
+    'prefix' => '',
+    'prefix_indexes' => true,
+    'strict' => true,
+    'engine' => null,
+    'options' => extension_loaded('pdo_mysql') ? array_filter([
+        PDO::ATTR_TIMEOUT => (int) env('QUERY_TIMEOUT_SECONDS', 10),
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]) : [],
+],

@@ -1,0 +1,7 @@
+.env
+/vendor
+/node_modules
+/dist
+/storage/*.key
+.phpunit.cache
+.DS_Store
