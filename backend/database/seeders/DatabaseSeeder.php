@@ -1,11 +1,11 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\User;
-use Illuminate\\Database\\Seeder;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Hash;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -82,7 +82,7 @@ class DatabaseSeeder extends Seeder
             [6, 2, 1, 2499.00], [7, 3, 2, 6499.00],
             [8, 4, 1, 1499.00],
         ];
-        foreach ($items as $index => [$orderId, $productId, $quantity, $unitPrice]) {
+        foreach ($items as [$orderId, $productId, $quantity, $unitPrice]) {
             DB::table('order_items')->updateOrInsert(
                 ['order_id' => $orderId, 'product_id' => $productId],
                 ['quantity' => $quantity, 'unit_price' => $unitPrice, 'created_at' => now(), 'updated_at' => now()]
