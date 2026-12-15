@@ -56,10 +56,20 @@ class QueryController extends Controller
         $started = microtime(true);
         try {
             // The analytics connection must use a DB account with SELECT-only grants.
-            DB::connection('analytics')->statement("SET SESSION MAX_EXECUTION_TIME = " . ((int) config('analytics.timeout_seconds', 10) * 1000));
+            $timeoutMs = ((int) config('analytics.timeout_seconds', 10) * 1000);
+            try {
+                DB::connection('analytics')->statement("SET SESSION MAX_EXECUTION_TIME = {$timeoutMs}");
+            } catch (Throwable $e) {
+                try {
+                    DB::connection('analytics')->statement("SET SESSION max_statement_time = " . ((int) config('analytics.timeout_seconds', 10)));
+                } catch (Throwable $e2) {
+                    // Timeout hint not supported; continue with app-level safeguards.
+                }
+            }
             $rows = DB::connection('analytics')->select($sql);
             $duration = (int) round((microtime(true) - $started) * 1000);
-            $preview = array_slice(array_map(fn ($row) => (array) $row, $rows), 0, 100);
+            $rowsArray = array_map(fn ($row) => (array) $row, $rows);
+            $preview = array_slice($rowsArray, 0, 100);
 
             $query->update(['sql_query' => $sql, 'status' => 'executed', 'result_preview' => $preview, 'error_message' => null]);
             $query->executions()->create([
@@ -69,13 +79,17 @@ class QueryController extends Controller
             return response()->json([
                 'query' => $query->fresh(),
                 'columns' => isset($rows[0]) ? array_keys((array) $rows[0]) : [],
-                'rows' => array_slice(array_map(fn ($row) => (array) $row, $rows), 0, (int) config('analytics.max_rows', 500)),
+                'rows' => array_slice($rowsArray, 0, (int) config('analytics.max_rows', 500)),
                 'meta' => ['duration_ms' => $duration, 'row_count' => count($rows)],
             ]);
         } catch (Throwable $e) {
-            Log::warning('QueryPilot query execution failed', ['query_id' => $query->id, 'exception' => $e::class]);
+            Log::warning('QueryPilot query execution failed', [
+                'query_id' => $query->id,
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+            ]);
             $duration = (int) round((microtime(true) - $started) * 1000);
-            $safeMessage = 'Query failed. Check the SQL and schema permissions.';
+            $safeMessage = 'Query failed: ' . $e->getMessage();
             $query->update(['status' => 'failed', 'error_message' => $safeMessage]);
             $query->executions()->create([
                 'duration_ms' => $duration, 'row_count' => 0, 'status' => 'failed', 'error_message' => $safeMessage,

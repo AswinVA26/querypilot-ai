@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use Illuminate\Support\Str;
 use Pdo\Mysql;
@@ -112,6 +112,26 @@ return [
             'prefix_indexes' => true,
             // 'encrypt' => env('DB_ENCRYPT', 'yes'),
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+        ],
+
+        'analytics' => [
+            'driver' => env('ANALYTICS_DB_CONNECTION', env('DB_CONNECTION', 'mysql')),
+            'host' => env('ANALYTICS_DB_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('ANALYTICS_DB_PORT', env('DB_PORT', '3306')),
+            'database' => env('ANALYTICS_DB_DATABASE', env('DB_DATABASE', 'laravel')),
+            'username' => env('ANALYTICS_DB_USERNAME', env('DB_USERNAME', 'root')),
+            'password' => env('ANALYTICS_DB_PASSWORD', env('DB_PASSWORD', '')),
+            'unix_socket' => env('ANALYTICS_DB_SOCKET', env('DB_SOCKET', '')),
+            'charset' => env('ANALYTICS_DB_CHARSET', 'utf8mb4'),
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                \PDO::ATTR_TIMEOUT => (int) env('QUERY_TIMEOUT_SECONDS', 10),
+                \PDO::ATTR_EMULATE_PREPARES => false,
+            ]) : [],
         ],
 
     ],

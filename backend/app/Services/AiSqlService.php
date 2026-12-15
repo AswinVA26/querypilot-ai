@@ -58,6 +58,12 @@ PROMPT;
         $tables = array_column($schema, 'table');
         $has = fn (string $table) => in_array($table, $tables, true);
 
+        if ($has('users') && preg_match('/\b(how many|count|number of)\b.*\busers?\b|\busers?\b.*\b(how many|count|number)\b/', $q)) {
+            return [
+                'sql' => 'SELECT COUNT(*) AS user_count FROM users',
+                'explanation' => 'Counts rows in the users table. AI is not configured, so this is a local demo fallback.',
+            ];
+        }
         if ($has('orders') && str_contains($q, 'month')) {
             return [
                 'sql' => "SELECT DATE_FORMAT(order_date, '%Y-%m') AS month, SUM(total_amount) AS total_revenue, COUNT(*) AS order_count FROM orders GROUP BY DATE_FORMAT(order_date, '%Y-%m') ORDER BY month DESC",
