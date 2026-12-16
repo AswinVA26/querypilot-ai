@@ -1,0 +1,67 @@
+services:
+  - type: web
+    name: querypilot-ai-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: QueryPilot AI
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        value: https://querypilot-ai-api.onrender.com
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA
+        value: /etc/ssl/cert.pem
+      - key: MYSQL_ATTR_SSL_VERIFY_SERVER_CERT
+        value: "true"
+      - key: ANALYTICS_DB_CONNECTION
+        value: mysql
+      - key: ANALYTICS_DB_HOST
+        sync: false
+      - key: ANALYTICS_DB_PORT
+        value: "4000"
+      - key: ANALYTICS_DB_DATABASE
+        sync: false
+      - key: ANALYTICS_DB_USERNAME
+        sync: false
+      - key: ANALYTICS_DB_PASSWORD
+        sync: false
+      - key: ANALYTICS_DB_CHARSET
+        value: utf8mb4
+      - key: QUERY_MAX_ROWS
+        value: "500"
+      - key: QUERY_TIMEOUT_SECONDS
+        value: "10"
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FRONTEND_URL
+        sync: false
