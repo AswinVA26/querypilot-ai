@@ -82,23 +82,38 @@ npm run dev
 
 Open the Vite URL (normally http://localhost:5173). Laravel API defaults to http://127.0.0.1:8000/api.
 
-## 4. Configure AI
-
-Set in backend `.env`:
-
-```env
-AI_BASE_URL=https://api.openai.com/v1
-AI_API_KEY=your_key
-AI_MODEL=your_available_model
-```
-
-The implementation uses `/chat/completions`. Choose a model available to your provider. Do not commit API keys.
+## 4. Configure AI (OpenAI-compatible, including local Ollama)
+ 
+ Set in backend `.env`:
+ 
+ ```env
+ # OpenAI
+ AI_BASE_URL=https://api.openai.com/v1
+ AI_API_KEY=your_key
+ AI_MODEL=your_available_model
+ 
+ # OR local Ollama (Ollama exposes an OpenAI-compatible API at /v1)
+ # AI_BASE_URL=http://localhost:11434/v1
+ # AI_API_KEY=ollama
+ # AI_MODEL=llama3.1
+ ```
+ 
+ The app calls `{AI_BASE_URL}/chat/completions`. For **Ollama**, run `ollama serve` and pull a model (e.g. `ollama pull llama3.1`), then set `AI_BASE_URL=http://localhost:11434/v1`, `AI_API_KEY` can be any non-empty string if your client requires it (this project sends it only if set; for Ollama you may set `AI_API_KEY=ollama`). Choose an available model name. Do not commit real API keys.
 
 ## 5. Configure the analytics database
 
 The initial implementation uses one server-configured analytics connection, not arbitrary user-supplied host credentials. This is intentional for safety and a simpler portfolio MVP.
 
 Set `ANALYTICS_DB_*` in backend `.env`. The target database user should have `SELECT` only on approved views/tables. Prefer creating curated reporting views and exposing only those.
+
+## 6. Deploy frontend to Vercel
+
+This repo can deploy the **frontend only** to Vercel (React/Vite in `frontend/`). The Laravel API must be hosted separately (e.g. Railway, Render, Fly.io, VPS).
+
+1. In Vercel, import this repo. Use root `vercel.json` (already added) or set **Root Directory** to `frontend` and framework to Vite.
+2. Set env var `VITE_API_URL` to your deployed Laravel API base, e.g. `https://your-api.example.com/api` (no trailing slash).
+3. In Laravel, set `FRONTEND_URL` to your Vercel URL (e.g. `https://your-app.vercel.app`) so CORS allows it. The default `config/cors.php` allows `FRONTEND_URL` and localhost.
+4. Build settings (if not using `vercel.json`): build command `npm run build`, output `dist`, install `npm install` (from `frontend`).
 
 ## Demo workflow
 
