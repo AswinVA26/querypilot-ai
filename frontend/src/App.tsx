@@ -62,7 +62,32 @@ export default function App() {
     enabled: !!token && !!workspace && tab === 'history'
   })
 
-  const logout = () => { localStorage.removeItem('qp_token'); setToken(''); setWorkspace(null); setActiveQuery(null); setResult(null); setError('') }
+  const logout = async () => {
+    try {
+      if (token) await api.post('/logout')
+    } catch {
+      // Always clear the browser session, even when the API is unreachable.
+    } finally {
+      localStorage.removeItem('qp_token')
+      setToken('')
+      setWorkspace(null)
+      setActiveQuery(null)
+      setResult(null)
+      setError('')
+    }
+  }
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setToken('')
+      setWorkspace(null)
+      setActiveQuery(null)
+      setResult(null)
+      setError('Your session has expired. Please sign in again.')
+    }
+    window.addEventListener('qp:unauthorized', handleUnauthorized)
+    return () => window.removeEventListener('qp:unauthorized', handleUnauthorized)
+  }, [])
 
   if (!token) return <main className="login-wrap"><section className="login-card">
     <div className="brand-mark"><Database size={22}/></div><div className="eyebrow">AI-POWERED ANALYTICS</div>
