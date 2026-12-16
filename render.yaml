@@ -7,7 +7,7 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /up
-    autoDeploy: true
+    autoDeployTrigger: checksPass
     envVars:
       - key: APP_NAME
         value: QueryPilot AI
@@ -17,8 +17,6 @@ services:
         value: "false"
       - key: APP_KEY
         generateValue: true
-      - key: APP_URL
-        value: https://querypilot-ai-api.onrender.com
       - key: LOG_CHANNEL
         value: stderr
       - key: LOG_LEVEL
